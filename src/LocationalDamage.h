@@ -5,9 +5,11 @@
 #ifndef LOCATIONALDAMAGE_H
 #define LOCATIONALDAMAGE_H
 
+#include <cstdint>
 #include <vector>
 
 #include <RE/T/TypeTraits.h>
+#include <SKSE/SKSE.h>
 #include <spdlog/sinks/basic_file_sink.h>
 
 #define PI 3.14159265
@@ -101,7 +103,7 @@ namespace LocDamageNamespace
 
 	uint32_t GetHitZone(RE::StaticFunctionTag*, std::vector<float> d, std::vector<float> a, std::vector<float> p, std::vector<uint32_t> s);
 
-	uint32_t ArmHitCalcSKSE(RE::StaticFunctionTag*, float facing, float headingAngle, double armRange);
+	uint32_t ArmHitCalcSKSE(RE::StaticFunctionTag*, float facing, float headingAngle, float armRange);
 
     bool RegisterFuncs(RE::BSScript::IVirtualMachine* vm);
 
