@@ -18,6 +18,17 @@ namespace LocDamageNamespace {
 		}
 	}
 
+	// Half-angle, in degrees, subtended at the attacker by a lateral offset on the target.
+	// Closer than the offset itself (or a non-positive distance) there is no meaningful angle;
+	// return 90 so every lateral test fails and the hit resolves to chest/back.
+	double lateralRange(double dispWidth, double dist) {
+		const double offset = std::fabs(dispWidth);
+		if (!(dist > offset)) {
+			return 90.0;
+		}
+		return asin(offset / dist) * 180 / PI;
+	}
+
 	int armHitCalc(float facing, float headingAngle, double armRange) {
 		if (std::fabs(facing) < 45) {
 			if (headingAngle > armRange) {
@@ -146,21 +157,18 @@ namespace LocDamageNamespace {
 		legZone = atan(dispHeight / p.dist) * 180 / PI;
 
 		// X-AXIS ZONES (lateral aim tolerance, degrees)
+		// The angle is subtended at the attacker by a lateral offset on the target, so the
+		// denominator is the horizontal distance between the two actors. It used to be p.dx, the
+		// signed world X delta, which made the tolerance depend on the compass direction of the
+		// attack (a few degrees along world X, NaN along world Y).
 		dispWidth = d.width - d.widthMe * .900;
-		shoulderRange = std::fabs(asin(dispWidth / p.dx) * 180 / PI);
+		shoulderRange = lateralRange(dispWidth, p.dist);
 		dispWidth = d.width - d.widthMe * .800;
-		armRange = std::fabs(asin(dispWidth / p.dx) * 180 / PI);
+		armRange = lateralRange(dispWidth, p.dist);
 
 		if (!(p.dist > 0)) {
 			SKSE::log::warn("hitDetection: dist={} is not positive; pitch thresholds are degenerate", p.dist);
 		}
-		if (std::isnan(armRange) || std::isnan(shoulderRange)) {
-			// asin() of |x| > 1 (or dx == 0). NaN compares false against everything, so every
-			// lateral test fails and the hit falls through to chest/back.
-			SKSE::log::warn("hitDetection: lateral range is NaN (dispWidth/dx out of [-1,1]); width={} widthMe={} dx={}",
-				d.width, d.widthMe, p.dx);
-		}
-
 		uint32_t zone;
 
 		if (a.ax < headZone) {
